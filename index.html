@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOTALLY NOT GAMES</title>
+<meta name="description" content="Browser games. No downloads. Downhill MTB, backcountry snowboarding, motocross.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M3 24 L11 10 L17 19 L22 12 L29 24' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#000;
+    --fg:#f4f4f4;
+    --dim:#8c8c8c;
+    --faint:#4a4a4a;
+    --line:#1c1c1c;
+    --card:#080808;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg);color:var(--fg);scroll-behavior:smooth}
+  body{font-family:var(--sans);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  ::selection{background:#fff;color:#000}
+
+  /* film grain */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* top bar */
+  .bar{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px clamp(20px,4vw,48px);
+    font:500 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
+    mix-blend-mode:difference;
+  }
+  .bar b{color:var(--fg);font-weight:600}
+  .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:10px;animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.25}}
+
+  /* hero */
+  .hero{position:relative;height:100vh;min-height:620px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,4vw,48px) clamp(48px,9vh,96px);overflow:hidden}
+  #heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 40%,#000 100%);pointer-events:none}
+  .hero-inner{position:relative;z-index:2}
+  .eyebrow{font:500 11px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--dim);margin-bottom:28px}
+  h1{
+    font-weight:800;letter-spacing:-.045em;line-height:.88;text-transform:uppercase;
+    font-size:clamp(52px,12.5vw,210px);
+  }
+  h1 span{display:block}
+  h1 .ghost{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.85)}
+  .sub{max-width:520px;margin-top:34px;color:var(--dim);font-size:clamp(14px,1.3vw,17px);line-height:1.55}
+  .scroll{position:absolute;right:clamp(20px,4vw,48px);bottom:clamp(48px,9vh,96px);z-index:2;font:500 11px/1 var(--mono);letter-spacing:.3em;color:var(--dim);writing-mode:vertical-rl;text-transform:uppercase}
+  .scroll::after{content:"";display:block;width:1px;height:56px;background:var(--faint);margin:14px auto 0;animation:drip 2.2s ease-in-out infinite;transform-origin:top}
+  @keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+  /* section */
+  main{padding:0 clamp(20px,4vw,48px) 120px}
+  .head{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:22px 0 40px;font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    --accent:#fff;--mx:50%;--my:50%;
+    position:relative;display:flex;flex-direction:column;min-height:560px;
+    background:var(--card);color:inherit;text-decoration:none;overflow:hidden;
+    isolation:isolate;
+    transition:background .4s;
+  }
+  .card::before{ /* cursor spotlight */
+    content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .35s;
+    background:radial-gradient(520px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%);
+  }
+  .card:hover::before{opacity:1}
+  .card .art{position:relative;height:260px;border-bottom:1px solid var(--line)}
+  .card canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;transition:opacity .4s}
+  .card:hover canvas{opacity:1}
+  .num{position:absolute;top:20px;left:24px;font:500 11px/1 var(--mono);letter-spacing:.24em;color:var(--dim)}
+  .status{position:absolute;top:20px;right:24px;font:500 10px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:8px}
+  .status i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .body{flex:1;display:flex;flex-direction:column;padding:28px 24px 26px}
+  .body h2{font-size:clamp(28px,3vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1;text-transform:uppercase}
+  .kind{margin-top:10px;font:500 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  .body p{margin-top:20px;color:var(--dim);font-size:14.5px;line-height:1.6;max-width:36ch}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:26px}
+  .tags span{font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);padding:7px 10px;border-radius:2px;transition:border-color .3s,color .3s}
+  .card:hover .tags span{border-color:#2c2c2c;color:#b5b5b5}
+  .play{
+    margin-top:22px;display:flex;justify-content:space-between;align-items:center;
+    border-top:1px solid var(--line);padding-top:20px;
+    font:600 12px/1 var(--mono);letter-spacing:.28em;text-transform:uppercase;
+  }
+  .play .arrow{display:inline-block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .card:hover .play .arrow{transform:translateX(8px)}
+  .card:hover .play{color:var(--accent)}
+
+  .card.soon{cursor:not-allowed}
+  .card.soon .play{color:var(--faint)}
+  .card.soon .status i{background:var(--faint);box-shadow:none}
+  .card.soon:hover .play{color:var(--faint)}
+  .card.soon:hover .play .arrow{transform:none}
+
+  .g{--accent:#5eead4}
+  .f{--accent:#93c5fd}
+  .h{--accent:#fb923c}
+
+  /* controls strip */
+  .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-top:0}
+  @media(max-width:700px){.strip{grid-template-columns:repeat(2,1fr)}}
+  .strip div{background:#000;padding:26px 24px}
+  .strip b{display:block;font-size:clamp(22px,2.4vw,32px);font-weight:800;letter-spacing:-.03em}
+  .strip small{display:block;margin-top:8px;font:500 10px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:28px clamp(20px,4vw,48px) 40px;border-top:1px solid var(--line);font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+  kbd{font:inherit;border:1px solid var(--line);padding:3px 6px;border-radius:2px;color:var(--dim)}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(18px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.dot,.scroll::after{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div><span class="dot"></span><b>TNG</b></div>
+  <div>Browser games / No downloads</div>
+</div>
+
+<section class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner">
+    <div class="eyebrow">Est. 2026 &nbsp;/&nbsp; Keyboard only &nbsp;/&nbsp; Runs in Chrome</div>
+    <h1><span>Totally</span><span class="ghost">Not</span><span>Games</span></h1>
+    <p class="sub">Three physics-first racing games built for the browser. Pick a mountain. Drop in. Don't look at the clock.</p>
+  </div>
+  <div class="scroll">Scroll</div>
+</section>
+
+<main>
+  <div class="head"><span>The lineup</span><span>03 titles</span></div>
+
+  <div class="grid">
+
+    <a class="card g rv" data-href="gravity-line/" href="gravity-line/">
+      <div class="art"><canvas data-seed="1" data-lines="16" data-amp="0.55" data-freq="1.5" data-speed="0.5"></canvas>
+        <span class="num">01</span><span class="status"><i></i><em>Playable</em></span></div>
+      <div class="body">
+        <h2>Gravity<br>Line</h2>
+        <div class="kind">Downhill MTB</div>
+        <p>Pure fall-line racing on five mountains. Pump the rollers, pick your line through the roots, and hold on to the HP-200.</p>
+        <div class="tags"><span>5 mountains</span><span>Flow / Tech / Race</span><span>Ghost runs</span></div>
+        <div class="play"><span>Ride</span><span class="arrow">&rarr;</span></div>
+      </div>
+    </a>
+
+    <a class="card f rv" data-href="fall-line/" href="fall-line/">
+      <div class="art"><canvas data-seed="4" data-lines="18" data-amp="0.8" data-freq="0.9" data-speed="0.3"></canvas>
+        <span class="num">02</span><span class="status"><i></i><em>Playable</em></span></div>
+      <div class="body">
+        <h2>Fall<br>Line</h2>
+        <div class="kind">Backcountry Snowboarding</div>
+        <p>Open faces, real snow types, one edge between you and the bottom. Arcade, Freeride or Full Sim, same physics underneath.</p>
+        <div class="tags"><span>6 mountains</span><span>3 feel modes</span><span>Tricks</span></div>
+        <div class="play"><span>Drop in</span><span class="arrow">&rarr;</span></div>
+      </div>
+    </a>
+
+    <a class="card h rv" data-href="holeshot/" href="holeshot/">
+      <div class="art"><canvas data-seed="9" data-lines="14" data-amp="1.0" data-freq="2.3" data-speed="0.8"></canvas>
+        <span class="num">03</span><span class="status"><i></i><em>Playable</em></span></div>
+      <div class="body">
+        <h2>Holeshot</h2>
+        <div class="kind">Motocross / Supercross / Enduro</div>
+        <p>Throttle control, scrubs, whips and ruts. Nine bikes with their own power curves, from screaming two-strokes to silent electric.</p>
+        <div class="tags"><span>9 bikes</span><span>Gears + clutch</span><span>AI riders</span></div>
+        <div class="play"><span>Hit the gate</span><span class="arrow">&rarr;</span></div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="strip rv">
+    <div><b>0</b><small>Installs</small></div>
+    <div><b>60</b><small>FPS target</small></div>
+    <div><b>240 Hz</b><small>Physics step</small></div>
+    <div><b>1 file</b><small>Per game</small></div>
+  </div>
+</main>
+
+<footer>
+  <span>Totally Not Games</span>
+  <span>Best on a laptop in Chrome &nbsp;/&nbsp; Press <kbd>H</kbd> in-game for controls</span>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- ridgeline renderer (the animated mountain art) ---------- */
+  function noise(x, t, s){
+    return Math.sin(x*1.0 + t + s)*0.5 + Math.sin(x*2.3 - t*0.7 + s*2)*0.3 + Math.sin(x*4.1 + t*1.3 + s*3)*0.2;
+  }
+  function makeRidge(canvas, o){
+    var ctx = canvas.getContext('2d'), w = 0, h = 0, dpr = 1, visible = true, t0 = Math.random()*100, mx = 0.5;
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var r = canvas.getBoundingClientRect();
+      w = r.width; h = r.height;
+      canvas.width = Math.max(1, w*dpr); canvas.height = Math.max(1, h*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    function draw(ts){
+      var t = t0 + (ts||0)/1000*o.speed;
+      ctx.clearRect(0,0,w,h);
+      var top = h*o.top, span = h*o.span, step = Math.max(4, w/140);
+      for(var i = 0; i < o.lines; i++){
+        var k = i/(o.lines-1);
+        var base = top + k*span;
+        ctx.beginPath();
+        for(var x = 0; x <= w+step; x += step){
+          var u = x/w;
+          var env = Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,u))), 1.4);
+          var y = base - o.amp*h*0.22*env*(0.55+0.45*k)*(noise(u*6.28*o.freq + i*0.32 + (mx-0.5)*1.5, t, o.seed)+0.35);
+          if(x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h+4); ctx.lineTo(0, h+4); ctx.closePath();
+        ctx.fillStyle = '#000'; ctx.fill();
+        ctx.strokeStyle = o.color; ctx.globalAlpha = o.alpha*(0.25+0.75*k); ctx.lineWidth = 1;
+        ctx.stroke(); ctx.globalAlpha = 1;
+      }
+    }
+    var raf;
+    function loop(ts){ if(visible) draw(ts); raf = requestAnimationFrame(loop); }
+    resize();
+    new ResizeObserver(function(){ resize(); if(reduce) draw(0); }).observe(canvas);
+    new IntersectionObserver(function(e){ visible = e[0].isIntersecting; }).observe(canvas);
+    if(reduce) draw(0); else raf = requestAnimationFrame(loop);
+    return { setMouse:function(v){ mx = v; } };
+  }
+
+  /* hero */
+  var hero = makeRidge(document.getElementById('heroCanvas'),
+    {color:'#ffffff', alpha:0.55, seed:2, lines:34, amp:1.5, freq:1.1, speed:0.22, top:0.12, span:0.8});
+  window.addEventListener('pointermove', function(e){ hero.setMouse(e.clientX/window.innerWidth); }, {passive:true});
+
+  /* cards: colour each by its accent */
+  document.querySelectorAll('.card').forEach(function(card){
+    var c = card.querySelector('canvas');
+    var accent = getComputedStyle(card).getPropertyValue('--accent').trim() || '#fff';
+    makeRidge(c, {
+      color:accent, alpha:0.9, seed:+c.dataset.seed, lines:+c.dataset.lines,
+      amp:+c.dataset.amp, freq:+c.dataset.freq, speed:+c.dataset.speed, top:0.28, span:0.62
+    });
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* reveal on scroll */
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.12});
+  document.querySelectorAll('.rv').forEach(function(el, i){ el.style.transitionDelay = (i%3)*90 + 'ms'; io.observe(el); });
+
+  /* mark a game "coming soon" if its folder has no page yet (only checkable over http) */
+  if(location.protocol.indexOf('http') === 0){
+    document.querySelectorAll('.card').forEach(function(card){
+      fetch(card.dataset.href, {method:'HEAD', cache:'no-store'}).then(function(r){
+        if(r.status === 404){
+          card.classList.add('soon');
+          card.removeAttribute('href');
+          card.setAttribute('aria-disabled','true');
+          card.querySelector('.status em').textContent = 'Loading soon';
+          card.querySelector('.play span').textContent = 'Not uploaded yet';
+          card.querySelector('.arrow').textContent = '';
+        }
+      }).catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>

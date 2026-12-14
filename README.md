@@ -1,0 +1,21 @@
+# Totally Not Games
+
+Black-and-white hub for three browser games. Hosted on GitHub Pages, no build step.
+
+## Layout
+
+```
+index.html           the hub (this is the landing page)
+404.html             off-the-map page
+gravity-line/        put the Gravity Line game here as index.html
+fall-line/           put the Fall Line game here as index.html
+holeshot/            put the Holeshot game here as index.html
+```
+
+## Adding or updating a game
+
+Each game is one self-contained HTML file. Save it as `index.html` inside its folder
+(for example `gravity-line/index.html`), commit, and push. The card on the hub flips from
+"Loading soon" to "Playable" by itself once the file exists.
+
+If a game ever needs extra files (images, sounds), put them in the same folder.

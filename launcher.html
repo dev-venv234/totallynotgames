@@ -58,10 +58,9 @@
   #player{position:fixed;inset:0;z-index:100;background:#000;display:none}
   #player.on{display:block}
   #player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-  #exit{position:absolute;top:0;left:50%;transform:translate(-50%,-100%);z-index:2;transition:transform .25s;
-    font:600 10px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.85);border:1px solid #333;border-top:0;padding:10px 18px;cursor:pointer}
-  #hot{position:absolute;top:0;left:50%;transform:translateX(-50%);width:200px;height:14px;z-index:3}
-  #hot:hover + #exit,#exit:hover,#exit:focus{transform:translate(-50%,0)}
+  #exit{position:absolute;top:12px;left:12px;z-index:3;opacity:.4;transition:opacity .2s,background .2s,color .2s;
+    font:600 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.7);border:1px solid #444;padding:11px 14px;cursor:pointer}
+  #exit:hover,#exit:focus-visible{opacity:1;background:#fff;color:#000;border-color:#fff}
   #help-panel{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.92);display:none;overflow:auto;padding:6vh 20px}
   #help-panel.on{display:block}
   .sheet{position:relative;max-width:640px;margin:0 auto;border:1px solid #222;background:#050505;padding:34px 30px}
@@ -123,7 +122,7 @@
 <li><b>Get</b> - on a game card, press <b>Get</b>. It downloads the game and loads it in one step. Needs internet that can reach GitHub.</li>
 <li><b>No internet at your school?</b> Download the game file at home (or ask a friend to send it), then press <b>Load</b> on its card and pick the .html file. You can also drag the file onto the card.</li>
 <li><b>Load all</b> - pick all the game files at once and they match by filename (gravity, fall, holeshot, helma).</li>
-<li><b>Play</b> - it runs full screen. Move your mouse to the very top of the screen to get <b>Exit to menu</b>.</li>
+<li><b>Play</b> - it runs full screen. Press the <b>&larr; Menu</b> button in the top-left corner (or your browser Back button) to return to this page.</li>
 <li>Games are saved in this browser, so you only do this once. Clearing browsing data wipes them.</li>
 </ol>
 <h3>If something goes wrong</h3><ul>
@@ -132,7 +131,7 @@
 <li><b>Keys do nothing:</b> click once inside the game window.</li>
 </ul></div></div>
 
-<div id="player"><iframe id="frame" allow="autoplay; fullscreen; gamepad" ></iframe><div id="hot"></div><button id="exit">Exit to menu</button></div>
+<div id="player"><iframe id="frame" allow="autoplay; fullscreen; gamepad" ></iframe><button id="exit" aria-label="Back to menu">&larr; Menu</button></div>
 <div id="toast"></div>
 <input type="file" id="picker" accept=".html,.htm,text/html" multiple hidden>
 
@@ -250,8 +249,9 @@
       if(!rec){ toast('Load the game file first'); return; }
       if(url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(new Blob([rec.text], {type:'text/html'}));
-      frame.src = url;
+      try{ frame.contentWindow.location.replace(url); }catch(e){ frame.src = url; }
       player.classList.add('on');
+      try{ history.pushState({tng:1},'',location.href.split('#')[0]+'#play'); }catch(e){}
       document.documentElement.style.overflow='hidden';
       var el=document.documentElement; if(el.requestFullscreen) el.requestFullscreen().catch(function(){});
       frame.onload = function(){ try{ frame.focus(); frame.contentWindow.focus(); }catch(e){} };
@@ -259,11 +259,14 @@
     });
   }
   function exit(){
-    player.classList.remove('on'); frame.src='about:blank';
+    if(!player.classList.contains('on')) return;
+    if(history.state && history.state.tng){ try{ history.back(); }catch(e){} }
+    player.classList.remove('on'); try{ frame.contentWindow.location.replace('about:blank'); }catch(e){ frame.src='about:blank'; }
     document.documentElement.style.overflow='';
     if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
   }
   document.getElementById('exit').onclick = exit;
+  window.addEventListener('popstate', function(){ if(player.classList.contains('on')){ history.state=null; exit(); } });
 
   /* ---------- mountain art ---------- */
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

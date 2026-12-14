@@ -10,6 +10,7 @@ index.html           the hub (this is the landing page)
 gravity-line/        put the Gravity Line game here as index.html
 fall-line/           put the Fall Line game here as index.html
 holeshot/            put the Holeshot game here as index.html
+op-helma/            put Op Helma here as index.html
 ```
 
 ## Adding or updating a game

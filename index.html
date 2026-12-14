@@ -62,8 +62,9 @@
   main{padding:0 clamp(20px,4vw,48px) 120px}
   .head{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:22px 0 40px;font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
 
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
-  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  @media(max-width:1250px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}}
 
   .card{
     --accent:#fff;--mx:50%;--my:50%;
@@ -108,6 +109,7 @@
   .g{--accent:#5eead4}
   .f{--accent:#93c5fd}
   .h{--accent:#fb923c}
+  .o{--accent:#f87171}
 
   /* controls strip */
   .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-top:0}
@@ -137,13 +139,13 @@
   <div class="hero-inner">
     <div class="eyebrow">Est. 2026 &nbsp;/&nbsp; Keyboard only &nbsp;/&nbsp; Runs in Chrome</div>
     <h1><span>Totally</span><span class="ghost">Not</span><span>Games</span></h1>
-    <p class="sub">Three physics-first racing games built for the browser. Pick a mountain. Drop in. Don't look at the clock.</p>
+    <p class="sub">Four browser games, no downloads. Pick a mountain. Drop in. Don't look at the clock.</p>
   </div>
   <div class="scroll">Scroll</div>
 </section>
 
 <main>
-  <div class="head"><span>The lineup</span><span>03 titles</span></div>
+  <div class="head"><span>The lineup</span><span>04 titles</span></div>
 
   <div class="grid">
 
@@ -180,6 +182,18 @@
         <p>Throttle control, scrubs, whips and ruts. Nine bikes with their own power curves, from screaming two-strokes to silent electric.</p>
         <div class="tags"><span>9 bikes</span><span>Gears + clutch</span><span>AI riders</span></div>
         <div class="play"><span>Hit the gate</span><span class="arrow">&rarr;</span></div>
+      </div>
+    </a>
+
+    <a class="card o rv" data-href="op-helma/" href="op-helma/">
+      <div class="art"><canvas data-seed="6" data-lines="15" data-amp="0.7" data-freq="1.9" data-speed="0.4"></canvas>
+        <span class="num">04</span><span class="status"><i></i><em>Playable</em></span></div>
+      <div class="body">
+        <h2>Op Helma</h2>
+        <div class="kind">Bodycam Tactical FPS</div>
+        <p>Thirteen missions through safe houses, sniper nests and village infiltrations, all seen through a shaky bodycam.</p>
+        <div class="tags"><span>13 missions</span><span>Bodycam view</span><span>Tactical</span></div>
+        <div class="play"><span>Deploy</span><span class="arrow">&rarr;</span></div>
       </div>
     </a>
 
@@ -268,7 +282,7 @@
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
   }, {threshold:0.12});
-  document.querySelectorAll('.rv').forEach(function(el, i){ el.style.transitionDelay = (i%3)*90 + 'ms'; io.observe(el); });
+  document.querySelectorAll('.rv').forEach(function(el, i){ el.style.transitionDelay = (i%4)*90 + 'ms'; io.observe(el); });
 
   /* mark a game "coming soon" if its folder has no page yet (only checkable over http) */
   if(location.protocol.indexOf('http') === 0){

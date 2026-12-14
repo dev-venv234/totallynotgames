@@ -11,6 +11,8 @@ gravity-line/        put the Gravity Line game here as index.html
 fall-line/           put the Fall Line game here as index.html
 holeshot/            put the Holeshot game here as index.html
 op-helma/            put Op Helma here as index.html
+voxel-24/            Voxel 24 (included)
+rarity-dive/         Rarity Dive (included)
 ```
 
 ## Adding or updating a game

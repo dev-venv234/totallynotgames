@@ -62,8 +62,8 @@
   main{padding:0 clamp(20px,4vw,48px) 120px}
   .head{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:22px 0 40px;font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
 
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
-  @media(max-width:1250px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  @media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:700px){.grid{grid-template-columns:1fr}}
 
   .card{
@@ -110,9 +110,11 @@
   .f{--accent:#93c5fd}
   .h{--accent:#fb923c}
   .o{--accent:#f87171}
+  .v{--accent:#facc15}
+  .r{--accent:#38bdf8}
 
   /* controls strip */
-  .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-top:0}
+  .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-top:0}
   @media(max-width:700px){.strip{grid-template-columns:repeat(2,1fr)}}
   .strip div{background:#000;padding:26px 24px}
   .strip b{display:block;font-size:clamp(22px,2.4vw,32px);font-weight:800;letter-spacing:-.03em}
@@ -139,13 +141,13 @@
   <div class="hero-inner">
     <div class="eyebrow">Est. 2026 &nbsp;/&nbsp; Keyboard only &nbsp;/&nbsp; Runs in Chrome</div>
     <h1><span>Totally</span><span class="ghost">Not</span><span>Games</span></h1>
-    <p class="sub">Four browser games, no downloads. Pick a mountain. Drop in. Don't look at the clock.</p>
+    <p class="sub">Six browser games, no downloads. Pick a mountain. Drop in. Don't look at the clock.</p>
   </div>
   <div class="scroll">Scroll</div>
 </section>
 
 <main>
-  <div class="head"><span>The lineup</span><span>04 titles</span></div>
+  <div class="head"><span>The lineup</span><span>06 titles</span></div>
 
   <div class="grid">
 
@@ -194,6 +196,30 @@
         <p>Thirteen missions through safe houses, sniper nests and village infiltrations, all seen through a shaky bodycam.</p>
         <div class="tags"><span>13 missions</span><span>Bodycam view</span><span>Tactical</span></div>
         <div class="play"><span>Deploy</span><span class="arrow">&rarr;</span></div>
+      </div>
+    </a>
+
+    <a class="card v rv" data-href="voxel-24/" href="voxel-24/">
+      <div class="art"><canvas data-seed="11" data-lines="14" data-amp="0.65" data-freq="1.3" data-speed="0.6"></canvas>
+        <span class="num">05</span><span class="status"><i></i><em>Playable</em></span></div>
+      <div class="body">
+        <h2>Voxel 24</h2>
+        <div class="kind">Endurance Racing</div>
+        <p>Eight supercars and hypercars on a Le Mans-style circuit. The race starts at night and runs into dawn.</p>
+        <div class="tags"><span>8 cars</span><span>Realistic physics</span><span>Day / night</span></div>
+        <div class="play"><span>Start engines</span><span class="arrow">&rarr;</span></div>
+      </div>
+    </a>
+
+    <a class="card r rv" data-href="rarity-dive/" href="rarity-dive/">
+      <div class="art"><canvas data-seed="14" data-lines="17" data-amp="0.5" data-freq="0.8" data-speed="0.25"></canvas>
+        <span class="num">06</span><span class="status"><i></i><em>Playable</em></span></div>
+      <div class="body">
+        <h2>Rarity Dive</h2>
+        <div class="kind">Trivia / Deep Dive</div>
+        <p>Name a bird, a bone, a Roman emperor. The rarer your answer, the deeper you sink.</p>
+        <div class="tags"><span>Daily Dive</span><span>Unlimited mode</span><span>Typo-friendly</span></div>
+        <div class="play"><span>Dive</span><span class="arrow">&rarr;</span></div>
       </div>
     </a>
 
@@ -282,7 +308,7 @@
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
   }, {threshold:0.12});
-  document.querySelectorAll('.rv').forEach(function(el, i){ el.style.transitionDelay = (i%4)*90 + 'ms'; io.observe(el); });
+  document.querySelectorAll('.rv').forEach(function(el, i){ el.style.transitionDelay = (i%3)*90 + 'ms'; io.observe(el); });
 
   /* mark a game "coming soon" if its folder has no page yet (only checkable over http) */
   if(location.protocol.indexOf('http') === 0){

@@ -25,7 +25,7 @@
   .tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
   .btn{font:600 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--fg);background:transparent;border:1px solid #2a2a2a;padding:14px 18px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
   .btn:hover{background:#fff;color:#000;border-color:#fff}
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:60px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:60px}
   @media(max-width:1200px){.grid{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:700px){.grid{grid-template-columns:1fr}}
   .card{--accent:#fff;--mx:50%;--my:50%;position:relative;background:var(--card);display:flex;flex-direction:column;min-height:420px;overflow:hidden;isolation:isolate}
@@ -50,7 +50,7 @@
   .play{background:#fff;color:#000;border-color:#fff}
   .play:hover{background:var(--accent);border-color:var(--accent)}
   .play[disabled]{background:transparent;color:var(--faint);border-color:var(--line);cursor:not-allowed}
-  .g{--accent:#5eead4}.f{--accent:#93c5fd}.h{--accent:#fb923c}.o{--accent:#f87171}
+  .g{--accent:#5eead4}.f{--accent:#93c5fd}.h{--accent:#fb923c}.o{--accent:#f87171}.v{--accent:#facc15}.r{--accent:#38bdf8}
   .note{margin:auto 0 30px;font:500 10.5px/1.7 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);max-width:760px}
   .note b{color:var(--dim);font-weight:500}
 
@@ -58,7 +58,7 @@
   #player{position:fixed;inset:0;z-index:100;background:#000;display:none}
   #player.on{display:block}
   #player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-  #exit{position:absolute;top:12px;left:12px;z-index:3;opacity:.4;transition:opacity .2s,background .2s,color .2s;
+  #exit{position:absolute;bottom:12px;left:12px;z-index:3;opacity:.4;transition:opacity .2s,background .2s,color .2s;
     font:600 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.7);border:1px solid #444;padding:11px 14px;cursor:pointer}
   #exit:hover,#exit:focus-visible{opacity:1;background:#fff;color:#000;border-color:#fff}
   #help-panel{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.92);display:none;overflow:auto;padding:6vh 20px}
@@ -113,6 +113,16 @@
       <div class="body"><h2>Op Helma</h2><div class="kind">Bodycam Tactical FPS</div><div class="file">No file yet. Press Get to download it, or Load one you already have.</div>
         <div class="actions"><button class="btn get">Get</button><button class="btn load">Load</button><button class="btn play" disabled>Play</button></div></div>
     </div>
+    <div class="card v" data-id="voxel" data-match="voxel">
+      <div class="art"><canvas data-seed="11" data-lines="14" data-amp="0.65" data-freq="1.3" data-speed="0.6"></canvas><span class="num">05</span><span class="status"><i></i><em>No file</em></span></div>
+      <div class="body"><h2>Voxel 24</h2><div class="kind">Endurance Racing</div><div class="file">No file yet. Press Get to download it, or Load one you already have.</div>
+        <div class="actions"><button class="btn get">Get</button><button class="btn load">Load</button><button class="btn play" disabled>Play</button></div></div>
+    </div>
+    <div class="card r" data-id="rarity" data-match="rarity">
+      <div class="art"><canvas data-seed="14" data-lines="17" data-amp="0.5" data-freq="0.8" data-speed="0.25"></canvas><span class="num">06</span><span class="status"><i></i><em>No file</em></span></div>
+      <div class="body"><h2>Rarity Dive</h2><div class="kind">Trivia / Deep Dive</div><div class="file">No file yet. Press Get to download it, or Load one you already have.</div>
+        <div class="actions"><button class="btn get">Get</button><button class="btn load">Load</button><button class="btn play" disabled>Play</button></div></div>
+    </div>
   </div>
 
   <div class="note"><b>New here?</b> Press Instructions. Short version: Get, then Play.</div>
@@ -121,8 +131,8 @@
 <div id="help-panel"><div class="sheet"><button class="x" id="helpX">Close</button><h3>How this works</h3><ol>
 <li><b>Get</b> - on a game card, press <b>Get</b>. It downloads the game and loads it in one step. Needs internet that can reach GitHub.</li>
 <li><b>No internet at your school?</b> Download the game file at home (or ask a friend to send it), then press <b>Load</b> on its card and pick the .html file. You can also drag the file onto the card.</li>
-<li><b>Load all</b> - pick all the game files at once and they match by filename (gravity, fall, holeshot, helma).</li>
-<li><b>Play</b> - it runs full screen. Press the <b>&larr; Menu</b> button in the top-left corner (or your browser Back button) to return to this page.</li>
+<li><b>Load all</b> - pick all the game files at once and they match by filename (gravity, fall, holeshot, helma, voxel, rarity).</li>
+<li><b>Play</b> - it runs full screen. Press the <b>&larr; Menu</b> button in the bottom-left corner (or your browser Back button) to return to this page.</li>
 <li>Games are saved in this browser, so you only do this once. Clearing browsing data wipes them.</li>
 </ol>
 <h3>If something goes wrong</h3><ul>
@@ -131,7 +141,7 @@
 <li><b>Keys do nothing:</b> click once inside the game window.</li>
 </ul></div></div>
 
-<div id="player"><iframe id="frame" allow="autoplay; fullscreen; gamepad" ></iframe><button id="exit" aria-label="Back to menu">&larr; Menu</button></div>
+<div id="player"><button id="exit" aria-label="Back to menu">&larr; Menu</button></div>
 <div id="toast"></div>
 <input type="file" id="picker" accept=".html,.htm,text/html" multiple hidden>
 
@@ -139,7 +149,7 @@
 (function(){
   /* Where "Get" downloads each game from. Upload the game as index.html in its folder in the repo. */
   var BASE='https://raw.githubusercontent.com/dev-venv234/totallynotgames/main/';
-  var FOLDER={gravity:'gravity-line',fall:'fall-line',holeshot:'holeshot',helma:'op-helma'};
+  var FOLDER={gravity:'gravity-line',fall:'fall-line',holeshot:'holeshot',helma:'op-helma',voxel:'voxel-24',rarity:'rarity-dive'};
   var DB='tng-games', ST='files', mem={}, dbp=null;
 
   /* ---------- storage (IndexedDB, falls back to memory) ---------- */
@@ -243,13 +253,15 @@
   };
 
   /* ---------- player ---------- */
-  var player=document.getElementById('player'), frame=document.getElementById('frame'), url=null;
+  var player=document.getElementById('player'), frame=null;
   function play(id){
     get(id).then(function(rec){
       if(!rec){ toast('Load the game file first'); return; }
-      if(url) URL.revokeObjectURL(url);
-      url = URL.createObjectURL(new Blob([rec.text], {type:'text/html'}));
-      try{ frame.contentWindow.location.replace(url); }catch(e){ frame.src = url; }
+      /* srcdoc keeps the game in the same origin as this page: mouse input routes normally and the game's own saved progress (localStorage) works */
+      if(frame) frame.remove();
+      frame = document.createElement('iframe'); frame.id='frame'; frame.setAttribute('allow','autoplay; fullscreen; gamepad');
+      player.insertBefore(frame, player.firstChild);
+      frame.srcdoc = rec.text;
       player.classList.add('on');
       try{ history.pushState({tng:1},'',location.href.split('#')[0]+'#play'); }catch(e){}
       document.documentElement.style.overflow='hidden';
@@ -261,7 +273,7 @@
   function exit(){
     if(!player.classList.contains('on')) return;
     if(history.state && history.state.tng){ try{ history.back(); }catch(e){} }
-    player.classList.remove('on'); try{ frame.contentWindow.location.replace('about:blank'); }catch(e){ frame.src='about:blank'; }
+    player.classList.remove('on'); if(frame){ frame.remove(); frame=null; }
     document.documentElement.style.overflow='';
     if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
   }

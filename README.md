@@ -13,6 +13,7 @@ holeshot/            put the Holeshot game here as index.html
 op-helma/            put Op Helma here as index.html
 voxel-24/            Voxel 24 (included)
 rarity-dive/         Rarity Dive (included)
+full-time/           Full Time, 7v7 soccer with online rooms (included)
 ```
 
 ## Adding or updating a game

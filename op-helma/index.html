@@ -34341,7 +34341,7 @@ const PV = {
   on: PV_ON, local: PV_LOCAL, id: 'v' + Math.random().toString(36).slice(2, 9), name: '', code: '', host: false, cl: false,
   sb: null, ch: null, ev: [], flushIv: 0, pingIv: 0, rosIv: 0, peers: {}, hostId: null,
   mode: '1v1', ready: false, want: null, roster: [], started: false, self: false, myTeam: 'A', mySlot: 0, lostHost: false,
-  tags: [], hud: null, rosT: 0, avN: 0, joinT: 0,
+  goMsg: null, kills: { A: 0, B: 0 }, safeT: 0, tags: [], hud: null, rosT: 0, avN: 0, joinT: 0,
 };
 const _pv1 = new THREE.Vector3(), _pv2 = new THREE.Vector3();
 const pvPeers = () => Object.values(PV.peers);
@@ -34417,7 +34417,7 @@ function pvOpen(code, host, onUp) {
   });
   if (!PV.flushIv) PV.flushIv = setInterval(pvFlush, PV_SEND_MS);
   if (!PV.pingIv) PV.pingIv = setInterval(() => { if (PV.ch) pvSend({ t: 'ping', ts: performance.now() }); }, 2000);
-  if (!PV.rosIv) PV.rosIv = setInterval(() => { if (PV.ch && PV.host) pvSendRoster(); }, 2000);
+  if (!PV.rosIv) PV.rosIv = setInterval(() => { if (PV.ch && PV.host) { pvSendRoster(); if (PV.started && PV.goMsg) for (const P of pvPeers()) if (!P.lastRx) pvSend({ ...PV.goMsg, to: P.id }); } }, 2000);
   return true;
 }
 // one packet per tick: my body state (while a match runs) + any queued events
@@ -34441,6 +34441,7 @@ function pvPresence() {
       PV.peers[k] = { id: k, name: String(meta.name || '').slice(0, 14), host: !!meta.host, at: meta.at || Date.now(), last: performance.now(), ping: 0, buf: [], off: null, jit: 0, gap: 0, lastRx: 0, av: null, team: 'B', alive: 1 };
       pvSend({ t: 'hi', name: PV.name, host: PV.host, want: PV.want, ready: PV.ready });
       if (PV.host) pvRosterAdd(PV.peers[k]);
+      else { const r = PV.roster.find((x) => x.id === k); if (r) PV.peers[k].team = r.team; }
     }
     if (meta.host) { PV.hostId = k; PV.peers[k].host = true; }
   }
@@ -34489,6 +34490,8 @@ function pvLost(id) {
 function pvTeamCount(t, skip) { return PV.roster.filter((r) => r.team === t && r.id !== skip).length; }
 function pvRosterAdd(P) {
   if (PV.roster.find((r) => r.id === P.id)) return;
+  const was = PV.started && PV.goMsg && PV.goMsg.r.find((r) => r.id === P.id);
+  if (was) { P.team = was.tm; PV.roster.push({ id: P.id, name: was.n, team: was.tm, ready: true, host: false, at: P.at }); pvSendRoster(); return; }
   if (PV.roster.length >= PV_CAP[PV.mode] || PV.started) { pvSend({ t: 'full', to: P.id, started: PV.started ? 1 : 0 }); return; }
   const per = PV.mode === '1v1' ? 1 : 2;
   const team = pvTeamCount('A') < per && pvTeamCount('A') <= pvTeamCount('B') ? 'A' : 'B';
@@ -34547,6 +34550,12 @@ function pvRx(P, m) {
     case 'pong': P.ping = Math.round(performance.now() - m.ts); if (!PV.started) pvLobbyDraw(); break;
     case 'go': if (PV.cl && P.id === PV.hostId && !PV.started) pvGo(m); break;
     case 'bye': pvLost(P.id); break;
+    case 'dmg': pvHurt(P, m); break;
+    case 'died':
+      if (!PV.started) break;
+      PV.kills[P.team === 'A' ? 'B' : 'A']++; PV.rosT = 0;
+      if (m.by === PV.id) hudMsg(`YOU GOT ${P.name || 'A PLAYER'}`, 2);
+      break;
   }
 }
 function pvMeUpdate() {
@@ -34557,7 +34566,7 @@ function pvMeUpdate() {
 function pvStart() {
   if (!PV.host || pvCanStart()) return;
   const m = { t: 'go', m: PV.mode, r: PV.roster.map((r) => ({ id: r.id, n: r.name, tm: r.team })) };
-  pvSend(m); pvFlush();
+  PV.goMsg = m; pvSend(m); pvFlush();
   pvGo(m);
 }
 function pvGo(m) {
@@ -34567,6 +34576,7 @@ function pvGo(m) {
   PV.myTeam = me.team; PV.mySlot = PV.roster.filter((r) => r.team === me.team).indexOf(me);
   for (const r of PV.roster) { const P = PV.peers[r.id]; if (P) { P.team = r.team; P.name = r.name; P.buf.length = 0; } }
   PV.started = true;
+  GAME.onPlayerDead = pvDied;
   clearInterval(PV.flushIv); PV.flushIv = setInterval(pvFlush, pvSendMs());
   document.getElementById('pvl').classList.add('hidden');
   PV.self = true; try { $('btn-start').click(); } finally { PV.self = false; }
@@ -34719,7 +34729,7 @@ function pvHudShow(on) { if (PV.hud) PV.hud.style.display = on ? 'block' : 'none
 function pvHudTick(dt) {
   PV.rosT -= dt; if (PV.rosT > 0) return; PV.rosT = 0.25;
   const tm = PV_TEAMS[PV.myTeam];
-  const h = `<span class="m">${PV.mode.toUpperCase()}</span> · TEST ROOM · <span style="color:${tm.css}">TEAM ${PV.myTeam} · ${tm.name}</span>${PV.local ? ' · <span class="lt">LOCAL TEST</span>' : ''}`;
+  const h = `<span class="m">${PV.mode.toUpperCase()}</span> · <span style="color:${PV_TEAMS.A.css}">BLUE ${PV.kills.A}</span> : <span style="color:${PV_TEAMS.B.css}">${PV.kills.B} TAN</span> · <span style="color:${tm.css}">TEAM ${PV.myTeam} · ${tm.name}</span>${PV.local ? ' · <span class="lt">LOCAL TEST</span>' : ''}`;
   if (PV.hud.innerHTML !== h) PV.hud.innerHTML = h;
   let r = '';
   for (const t of ['A', 'B']) for (const x of PV.roster.filter((y) => y.team === t)) {
@@ -34916,7 +34926,7 @@ const PV_DEF = {
   lv: {
     op: 'PVP ARENA', title: 'TEST ROOM', hdr: 'PVP ARENA // FRIENDS ONLY // 1v1 · 2v2', code: 'PVP-ARENA', coords: 'QUINTA ROJA · TEST ROOM', report: 'PVP ARENA',
     target: 'A plain walled test yard. The villa map (QUINTA ROJA) comes in step 3.',
-    intel: 'Step 1 build: lobby, connection and the other players moving. Shooting, rounds and scores come in step 2.',
+    intel: 'Shoot the other team. You respawn 4 seconds after going down. Kills are counted at the top. Rounds come later.',
     task: 'Host or join a match. Move around and check that the other player moves smoothly.',
     loadout: 'Your current loadout (the round loadout pick comes in step 2)', go: 'BACK TO PVP LOBBY', start: 'PVP · TEST ROOM', clear: 'ROUND OVER', win: 'MATCH WON',
   },
@@ -34933,11 +34943,60 @@ const PV_DEF = {
   },
   tick(dt) {
     if (!PV.started) return;
-    { const n = performance.now(); for (const P of pvPeers()) if (n - P.last > 10000) pvLost(P.id); }
+    { const n = performance.now(); for (const P of pvPeers()) if (n - P.last > 15000 && !PV.ch.presenceState()[P.id]) pvLost(P.id); }
     pvAvatars(dt); pvPush(); pvTags(); pvHudTick(dt);
   },
 };
+// ---------------------------------------------------------------- shooting: hits, damage, death, respawn
+// The shooter's computer decides a hit and tells that player; the player who was hit owns their own health.
+const _pvRay = new THREE.Ray(), _pvL = new THREE.Ray(), _pvM = new THREE.Matrix4(), _pvH = new THREE.Vector3(), _pvF = new THREE.Vector3();
+function pvRayPlayers(origin, dir, maxT) {
+  let t0 = EHIT.e ? EHIT.t : maxT, hit = false;
+  _pvRay.origin.copy(origin); _pvRay.direction.copy(dir);
+  for (const P of pvPeers()) {
+    const a = P.av; if (!a || !a.root.visible || a._pvDead || P.team === PV.myTeam) continue;
+    a.root.updateMatrixWorld(true);
+    for (const h of a.hit) {
+      _pvM.copy(h.o.matrixWorld).invert(); _pvL.copy(_pvRay).applyMatrix4(_pvM);
+      if (!_pvL.intersectBox(h.b, _pvH)) continue;
+      _pvH.applyMatrix4(h.o.matrixWorld);
+      const t = _pvH.distanceTo(origin);
+      if (t < t0) { t0 = t; hit = true; a._pvId = P.id; EHIT.e = a; EHIT.t = t; EHIT.part = h.part; EHIT.p.copy(_pvH); a.takeHit = pvTakeHit; }
+    }
+  }
+  return hit;
+}
+function pvTakeHit(part, dir, point) {
+  let d = (HIT_DMG[part] || 30) * (part === 'torso' ? rr(0.9, 1.15) : 1);
+  if (LO.on && LO.firing) d *= loW().dmg * LO_MZ[LO.cfg.mz].dmg;
+  if (H2G.firing) d *= h2Ammo().dmg;
+  pvSend({ t: 'dmg', to: this._pvId, d: Math.round(d), part });
+  impactFXFlesh(point, dir);
+  return d;
+}
+function pvHurt(P, m) {
+  if (!PV.started || !PL.alive || P.team === PV.myTeam || performance.now() < PV.safeT) return;
+  PV.lastBy = P.id;
+  _pvF.copy(P.av ? P.av.pos : PL.pos); _pvF.y += 1.4;
+  playerHit(clamp(+m.d || 0, 0, 999), _pvF, m.part);
+}
+function pvDied() {
+  PV.kills[PV.myTeam === 'A' ? 'B' : 'A']++; PV.rosT = 0;
+  pvSend({ t: 'died', by: PV.lastBy });
+  const who = PV.peers[PV.lastBy];
+  hudMsg(`${(who && who.name) || 'A PLAYER'} GOT YOU · RESPAWN IN 4`, 3.5);
+  setTimeout(() => {
+    if (!PV.started) return;
+    const sp = (PV_SPAWN[PV.myTeam] || PV_SPAWN.A)[PV.mySlot | 0] || PV_SPAWN.A[0];
+    PL.hp = 100; PL.alive = true; PL.deadT = 0; PL.mag = 30; PL.reserve = Math.max(PL.reserve, 150);
+    nmTeleport(sp[0], sp[1], sp[2], sp[3]); PL.pitch = 0; POST.fade = 1; POST.damage = 0; GAME.endT = -1;
+    PV.safeT = performance.now() + 2000;
+  }, 4000);
+}
+
 if (PV.on) {
+  const _pvRE = raycastEnemies;
+  raycastEnemies = function (origin, dir, maxT) { _pvRE(origin, dir, maxT); if (PV.started) pvRayPlayers(origin, dir, maxT); return EHIT.e ? EHIT.t : Infinity; };
   // run this world instead of mission 1 (the same hooks missions 9+ use)
   NM.def = PV_DEF; H2.missionWeather = PV_DEF.weather; H2.missionTod = PV_DEF.tod; H2.ground = null;
   Object.assign(LV, { code: PV_DEF.lv.code, coords: PV_DEF.lv.coords, start: PV_DEF.lv.start, clear: PV_DEF.lv.clear, win: PV_DEF.lv.win, report: PV_DEF.lv.report });

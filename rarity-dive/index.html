@@ -373,7 +373,7 @@ h3{font-size:1rem;letter-spacing:.14em}
   <div id="askPane">
     <div class="ring-wrap" id="ringWrap">
       <svg viewBox="0 0 132 132" class="ring" aria-hidden="true"><circle class="ring-bg" cx="66" cy="66" r="57"/><circle id="ringFg" class="ring-fg" cx="66" cy="66" r="57"/></svg>
-      <div id="ringNum">20</div>
+      <div id="ringNum">25</div>
     </div>
     <form id="ansForm" autocomplete="off">
       <input id="ansInput" type="text" maxlength="80" placeholder="Type your answer…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
@@ -425,7 +425,7 @@ h3{font-size:1rem;letter-spacing:.14em}
   <h1 style="font-size:2.1rem">How to play</h1>
   <div class="card help"><ol>
     <li>Every prompt has many valid answers — "Name a country in Africa", "Name a bone in the human body".</li>
-    <li>Type <b>one</b> answer and press Enter. You have 20 seconds.</li>
+    <li>Type <b>one</b> answer and press Enter. You have 25 seconds.</li>
     <li>Valid answers score by rarity: the less likely an average person is to say it, the more it's worth. Invalid, blank, or timed-out answers score 0.</li>
     <li><b>Autocorrect:</b> typos, swapped letters, missing spaces and swapped word order are forgiven. When you're close, a "Did you mean…?" chip appears — press <b>Tab</b> to accept it (you only get a few per prompt). Very short answers (3 letters or fewer) must be exact.</li>
     <li><b>Scoring:</b> rarity sets the base (10 to 100). Answer fast for up to <b>+20%</b>. Chain Uncommon-or-rarer answers for a <b>deep streak</b> (+5 each in a row, max +20). Needing autocorrect costs 10%. A miss scores 0 and breaks the streak.</li>
@@ -4312,7 +4312,7 @@ const QUESTIONS = [
 ];
 /* ===================== END QUESTION BANK ===================== */
 
-const TIME_LIMIT = 20;          // seconds per prompt
+const TIME_LIMIT = 25;          // seconds per prompt
 const DAILY_COUNT = 7;          // prompts in the Daily Dive
 const MIN_ANSWERS = 25;         // validator threshold
 const DEV_VALIDATE = true;      // dev-only: validate the bank on load and log to console
@@ -5089,7 +5089,7 @@ function goNext() {
 function quitRun() {
   if (!run) { goHome(); return; }
   if (run.mode === "daily") {
-    if (phase === "asking" && !window.confirm("Leave the dive? Your progress is saved, but this prompt's 20-second clock keeps running.")) return;
+    if (phase === "asking" && !window.confirm("Leave the dive? Your progress is saved, but this prompt's 25-second clock keeps running.")) return;
     phase = "idle"; cancelAnimationFrame(rafId); clearHint(); run = null; goHome();
   } else {
     phase = "idle"; cancelAnimationFrame(rafId); clearHint();
